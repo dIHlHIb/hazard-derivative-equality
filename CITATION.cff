@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying research note."
+title: "When is the hazard derivative bound tight?"
+type: software
+authors:
+  - name: "GitHub user dIHlHIb"
+version: "0.1.0"
+license:
+  - MIT
+  - CC-BY-4.0

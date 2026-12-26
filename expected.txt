@@ -1,0 +1,8 @@
+n=1 paid  tight bases 2/4  functions attaining equality 1/2
+n=1 free  tight bases 4/4  functions attaining equality 2/2
+n=2 paid  tight bases 12/56  functions attaining equality 4/14
+n=2 free  tight bases 32/56  functions attaining equality 12/14
+n=3 paid  tight bases 66/2032  functions attaining equality 18/254
+n=3 free  tight bases 288/2032  functions attaining equality 102/254
+shared n=2  tight bases 1020/65532
+graph/base pairs 33864  (2 through 5 vertices)

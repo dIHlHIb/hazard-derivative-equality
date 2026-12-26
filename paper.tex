@@ -1,0 +1,172 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,geometry,xcolor}
+\geometry{left=1.03in,right=1.03in,top=0.92in,bottom=0.94in}
+\definecolor{ink}{HTML}{163652}
+\definecolor{sea}{HTML}{086F71}
+\usepackage[hidelinks,pdfauthor={GitHub user dIHlHIb},pdftitle={When is the hazard derivative bound tight?}]{hyperref}
+\pagestyle{myheadings}
+\markright{\sffamily\small\color{sea} DIGITAL LOGIC\qquad HAZARD-FREE CIRCUITS}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\topic}[1]{\par{\sffamily\bfseries\Large\color{ink}#1\par}\smallskip}
+\newcommand{\focus}[1]{\par{\centering\large\color{sea}#1\par}}
+\begin{document}
+
+{\LARGE\sffamily\bfseries\color{ink}When is the hazard derivative bound tight?\par}
+{\sffamily\small\color{sea}GitHub user dIHlHIb    /    25 December 2026\par}\bigskip
+
+\topic{1   Prior work and the circuit question}
+Ikenmeyer et al. [1, Theorem 4.9] turn a hazard-free circuit into a monotone circuit for each fixed-base hazard derivative without increasing its size. London Arazi and Shpilka [2, Theorem 31] characterize equality for formulas by unateness. They ask whether this holds for circuits. Question 51 of [2], repeated as Question 7.2 of [3], reads word for word:
+
+\begin{quote}``Let $f:\{0,1\}^n\to\{0,1\}$ be a non-constant Boolean function. Is it true that there exists $x\in\{0,1\}^n$ such that: $\mathrm{size}^{+}_{C}(\mathrm{d}f(x;\cdot))=\mathrm{size}^{\mathfrak u}_{C}(f)$, if and only if $f$ is a unate function?''\end{quote}
+
+Here $\mathrm{size}^{+}_{C}$ is minimum monotone circuit size and $\mathrm{size}^{\mathfrak u}_{C}$ is minimum hazard-free circuit size.
+
+\textbf{With NOT gates paid for, as in [3], the answer is no.} Section 2 of [3] defines circuit size as the number of vertices and edges, so a NOT gate has a positive price. Formula size counts leaves, so there negations are free. The unate function $f(z)=\neg z$ needs one input, one NOT and one edge. No cheaper circuit can invert its input. At either base its derivative is the mask bit itself, costing one input vertex. The minima are 3 and 1. If NOT gates are free instead, the answer is yes (Corollary 2). That is a different size convention from the one in [3].
+
+In fact, the paid-inversion existence criterion follows immediately from [1]. The translation removes every NOT, so equality at a positive inversion price forces a monotone circuit. Conversely the derivative of a nonconstant monotone function at zero is the function itself [1, Corollary 4.5].
+
+\textbf{How much is new.} This is a short technical note and its contribution is thin. The answer to the question as stated is a one-inverter observation, and the paid criterion is a one-line consequence of [1]. What we add is modest. We track equality in the same construction at each individual base, allowing arbitrary sharing and internal inversions. The table summarizes the result for nonconstant functions.
+
+\begin{center}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lll}\toprule
+\textbf{Inversion price} & \textbf{Equality at some base} & \textbf{Tight bases on essential inputs}\\\midrule
+Positive & Monotone functions & All zero or all one\\
+Zero & Unate functions & The two opposite unate orientations\\
+\bottomrule\end{tabular}\end{center}
+
+Jukna [6] obtains a related simplification for circuits with negations at the inputs. Moving internal inversions to inputs can require both polarities of a shared gate. We keep one indicator per wire regardless of fan-out. McGeer [7] already describes the opposite starting points for monotone walks on the cube. Here their role follows from equality of circuit costs.
+
+\textbf{Shared outputs.} With free inversion a single base must work for every output. Given the essential directions, existence reduces to signed graph balance [4,8]. For the edge outputs in Section 5 with free sources and unit binary gates, the joint derivative cost equals the cut size. Maximizing that bound is NP-hard by the known hardness of Max-Cut [5]. We found no earlier statement of the full result in a limited literature search, which does not establish priority.
+\newpage
+\topic{2   Model and exact statement}
+For a nonconstant Boolean function $f$ on $n$ bits, choose a list of sources from the $n$ input coordinates. A program may reuse any available value, apply NOT to one value, or apply AND or OR to two. Each instruction makes its result available without consuming its operands. An output designates an available value. There are no constants. Input occurrences in the initial list cost $r$ each, binary operations cost $b>0$ and NOT costs $q$, with nonnegative integer prices. Repeated sources can share the same wire. Counting vertices plus edges gives $(r,b,q)=(1,3,2)$. For one output, prune to its ancestors to obtain a sink as in [3]. Repeating an operand at a binary gate is unnecessary by idempotence. Charging for unused coordinates would change some numerical minima.
+
+On a partial assignment represent unknown by the interval $[0,1]$ and a bit by its singleton. Binary gates act on corresponding endpoints. NOT exchanges and complements endpoints. Hazard freedom requires the output interval to equal the range over all Boolean completions, on every partial assignment. Every nonconstant function is realizable by the prime-implicant construction [9]. OR together the terms for all inclusion-maximal subcubes on which it is one. A partial input forced to one lies in such a subcube, so a term is certainly true. If forced to zero, it conflicts with every term. Otherwise both values occur and interval evaluation contains both by induction on the gates. Nonconstancy avoids empty terms and empty disjunctions.
+
+Let $x$ be a Boolean base and $m$ a mask. Free the positions where $m$ is one. Write $D_x f(m)$ for the bit saying that the output varies on this subcube. With $\oplus $ denoting bitwise exclusive OR and the order coordinatewise, put
+
+\focus{$N_x f(y)=f(x)\oplus f(x\oplus y)$}
+\focus{$D_x f(m)=1$  iff  $N_x f(y)=1$ for some $y\leq m$.}
+
+This is the upward closure formula [1, Lemma 4.4]. The derivative is zero on the empty mask and one on the full mask. It is monotone and equals $N_x f$ precisely when $N_x f$ is monotone. Write $H(f)$ for the minimum hazard-free cost and $M(g)$ for the minimum cost using only positive gates, meaning AND and OR. Call $x$ tight when $M(D_x f)=H(f)$.
+
+\textbf{Theorem 1.} For nonconstant $f$, fix a base $x$. Let $t=f(x)$. For $q=0$ put $p=x$. For $q>0$ let $p$ have every bit equal to $t$. Then $x$ is tight if and only if, for every $y$,
+
+\focus{$D_x f(y)=t\oplus f(p\oplus y)$.}
+
+This is a test on the function. It requires no knowledge of either optimal circuit. In the paid case the right side is $f$ or its dual, according to $t$.
+\newpage
+\topic{3   What equality forces}
+\textbf{Proof of Theorem 1.} Fix an optimal hazard-free program and evaluate it at $x$. On the subcube specified by $m$, the interval at a wire contains its base bit. Thus that bit and the indicator that the interval has width one determine both endpoints. Input $i$ has indicator $m_i$. NOT passes the indicator through unchanged.
+
+Let the two incoming indicators be $u,v$. The table gives the outgoing indicator as a function of the two incoming base bits. It follows by evaluating the two endpoints.
+
+\begin{center}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lll}\toprule
+\textbf{Base bits} & \textbf{AND} & \textbf{OR}\\\midrule
+00 & $u\land v$ & $u\lor v$\\
+01 & $u$ & $v$\\
+10 & $v$ & $u$\\
+11 & $u\lor v$ & $u\land v$\\
+\bottomrule\end{tabular}\end{center}
+
+Compute one indicator per wire in the same topological order. A projection just reuses a wire, including when many later gates read it. The final indicator is $D_x f$ by hazard freedom. With $a$ NOT gates and $d$ binary gates having unequal input bits at $x$, this proves the accounting bound
+
+\focus{$M(D_x f)+qa+bd\leq H(f)$.}
+
+If $M(D_x f)=H(f)$, $d=0$ and either $q=0$ or $a=0$. For each wire with Boolean function $g$, write $s=g(x)$. Recode its Boolean value as $s\oplus g(p_s\oplus y)$, where $p_s=x$ for free inversion and is the constant vector of bit $s$ otherwise.
+
+For an input this gives $y_i$. A free inversion in the original program changes both the base bit and the value, leaving the recoding unchanged. At a binary instruction the incoming base bits agree with each other and the output bit. All three recodings therefore use the same input shift. If that bit is zero the original operation acts on the recodings. If it is one the dual operation acts, by De Morgan's laws. These are exactly rows 00 and 11. Induction identifies the indicator with the recoding at every wire. At the output we obtain the claimed identity.
+
+\textbf{Converse.} Take a minimum monotone program for $D_x f$. With free inversion, complement inputs according to $p$ and the output according to $t$. With paid inversion use the program directly if $t=0$ and interchange all AND and OR gates if $t=1$. The identity gives $f$ in each case. A monotone program evaluates both extremal completions exactly. Input and output complements preserve this property under the corresponding reflection of the subcube or its range. Hence the program is hazard-free at the same cost, proving equality.
+\newpage
+\topic{4   Counting bases and testing compatibility}
+An input is essential if changing it alone can change the function. Monotone means nondecreasing in all coordinates. A function is unate if flipping a subset of inputs makes it monotone. On each essential coordinate of a unate function let $s_i=0$ for an increasing direction and $s_i=1$ for a decreasing direction. These signs are unique. If the function is both nondecreasing and nonincreasing in a coordinate, it is independent of that coordinate.
+
+\textbf{Corollary 2.} For nonconstant functions, tight bases exist exactly for unate functions when inversion is free. With paid inversion, they exist exactly for monotone functions. In either qualifying case, a function of $n$ bits with $e$ essential inputs has exactly $2^{n-e+1}$ tight bases.
+
+\textbf{Proof.} In the free case $N_x f$ must be monotone. This is equivalent to unateness with $x_i\oplus f(x)=s_i$ on every essential input. Indeed the two flips reverse the direction precisely when their sum is odd. Taking $x_i=s_i$ gives the minimum value zero and taking the opposite assignment gives the maximum one. Inessential coordinates are arbitrary.
+
+In the paid case Theorem 1 forces $f$ or its dual to be monotone, so $f$ is monotone. If $f(x)=0$, the derivative can ignore every position with $x_i=1$. A witness for a change to one still works after restoring those positions to one. Equality requires $D_x f=f$, so every essential bit of $x$ is zero. If $f(x)=1$, reverse the bits and use duality. Conversely either uniform essential assignment satisfies the identity. This proves the count.
+
+\textbf{Theorem 3 (shared outputs).} Let $q=0$. For a finite list of nonconstant functions, compare the minimum cost of one hazard-free program for the entire list with the minimum cost of computing all $D_x f_j$ in one monotone program at the same base $x$. Outputs may designate any wires, including repeated wires. Equality holds exactly when every $N_x f_j$ is monotone.
+
+\textbf{Proof.} Combining the individual constructions gives a finite joint implementation. The table translates the entire program once. Equality again rules out every unequal pair. The induction applies to all designated wires. Conversely flip the inputs of one joint monotone program according to $x$ and complement each output according to its own base bit. These operations preserve all sharing.
+
+\textbf{Compatibility test.} Reject any output that is not unate. Otherwise make a bipartite graph of inputs and outputs with one edge for each essential input-output pair. Label it with its direction bit $s_{ij}$. Solve $x_i\oplus t_j=s_{ij}$ on the edges. At a solution each output attains its minimum or maximum according to $t_j$, hence $f_j(x)=t_j$. By Corollary 2 and Theorem 3 this is exact. Propagating from one root per component works if and only if every cycle has even label sum [4,8]. The test is linear given the signed graph.
+\newpage
+\topic{5   Optimizing the bound is Max-Cut on edge outputs}
+Now fix $(r,b,q)=(0,1,0)$. Let $G$ be a finite simple undirected graph with vertices indexed by the input bits. Orient each edge once in any way. For every resulting arc $i\to j$ include the output
+
+\focus{$f_{ij}(z)=z_i\land \neg z_j$.}
+
+\textbf{Theorem 4.} The shared hazard-free cost is the number of edges. At each $x$ the minimum joint monotone derivative cost is exactly the number of edges crossing the cut determined by $x$.
+
+\textbf{Proof.} One AND suffices per output. The two literals have distinct inputs, so their interval extrema can be attained simultaneously. Each output depends on exactly its two endpoints. Two different edges have different supports, so even after arbitrary complements they cannot use the same final binary instruction. Tracing past any final NOTs must reach a binary instruction since a literal has only one essential variable. This proves the first minimum.
+
+For the derivative use the two literal values at the base. The second literal negates the second base bit. The resulting table is indexed by the original vertex bits.
+
+\begin{center}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lll}\toprule
+\textbf{$x_i$} & \textbf{$x_j$} & \textbf{Derivative of the edge output}\\\midrule
+0 & 0 & $m_i$\\
+0 & 1 & $m_i\land m_j$\\
+1 & 0 & $m_i\lor m_j$\\
+1 & 1 & $m_j$\\
+\bottomrule\end{tabular}\end{center}
+
+Only crossing edges need binary instructions, one each. Each of their derivatives has its own two-element support, so the same last-instruction argument gives the matching lower bound. This proves the second minimum.
+
+\textbf{Decision consequence.} Given the explicit list of these arcs and an integer $K$, asking whether some joint derivative has minimum cost at least $K$ is NP-complete. Simple Max Cut [5] maps directly to the bank in linear time. A proposed base is verified by counting crossings, by Theorem 4. Full equality holds exactly for bipartite graphs. An empty list costs zero at every base.
+
+\textbf{Example.} A triangle has cost 3 and best bound 2. On the complete graph with $2h$ vertices the best bound is $h^2$, since sides of sizes $a$ and $2h-a$ give $a(2h-a)$ crossings. The original cost is $h(2h-1)$, so even with individually unate outputs the ratio of best joint bound to cost tends to one half.
+\newpage
+\topic{6   Checks, scope and use}
+\textbf{Formal statements.} The Lean 4.19.0 source uses Std. A circuit is a finite sequence of extensions of a set of available signals. Each instruction is charged even if the value was already available. A wire records its Boolean function and its uncertainty on each base and mask. The local identities for both endpoints are checked by finite Boolean reasoning.
+
+The main equivalences compare feasibility at every natural-number budget and assume a hazard-free implementation at some budget. Section 2 gives existence on paper. A nonempty set of feasible budgets is an upper interval, so this compares the minima. The file treats arbitrary input counts, prices as in Section 2 and unrestricted reuse. It covers the lower bound, Theorem 1, the two existence claims of Corollary 2, the inverter costs, Theorem 3 and both minima of Theorem 4. It also proves that some base has joint derivative cost at least $K$ exactly when some cut has at least $K$ edges, and that full equality at $x$ means every edge crosses.
+
+The interpretation as ordinary circuits with interval evaluation, general realizability, explicit count of lost gates, essential-coordinate descriptions and base count, and compatibility algorithm are on paper. So is the NP-completeness statement: Lean checks the cost identity behind the reduction, while membership in NP, the linear running time and the hardness of Simple Max Cut [5] are not formalized.
+
+\textbf{Finite checks.} The Python program computes ternary tables from completions and searches sets of available wires in increasing cost. A hazard-free minimum above the largest derivative budget cannot tie. On two inputs, AND and OR together with the inputs give every nonconstant monotone function. Two binary gates thus suffice for every joint derivative with free sources.
+
+\begin{center}\renewcommand{\arraystretch}{1.12}\begin{tabular}{lll}\toprule
+\textbf{Check} & \textbf{Instances} & \textbf{Ties}\\\midrule
+Single, graph prices & 2,092 & 80\\
+Single, free inversions and inputs & 2,092 & 324\\
+Output sets on two inputs, free & 65,532 & 1,020\\
+\bottomrule\end{tabular}\end{center}
+
+Single cases count functions and bases for one through three inputs. A separate check verifies the edge constructions and distinct output counts for 33,864 graph and base pairs on two through five vertices, oriented by index.
+
+\textbf{Use.} For a small truth table, inspect every edge parallel to each input axis. If both directions of change occur on one axis, no base is tight. With free NOT, choosing zero on increasing axes and one on decreasing axes gives a tight base whenever the function is unate. For example, $a\land\neg b$ is tight at 01 and 10 with free inversion and nowhere with paid inversion.
+
+\textbf{Limits.} The sign test can identify when the lower bound is exact without computing its numerical value. An explicit truth table has exponentially many entries in the input count. The graph test assumes the directions are given. The cost model gives no physical area, delay or glitch guarantee. Depth, bounded fan-out, other gate libraries and optimization of a single-output bound are outside these results.
+\newpage
+\topic{7   Context and review}
+\textbf{Comparison with earlier criteria.} The derivative bound in [1] already uses the gate transformations of Section 3. For free input literals and negations confined to sources, [6, Theorem 1] offers another short argument. Flip the input literals according to the base. If the output there is one, dualize all gates and complement the literals to negate the output at no extra cost. The resulting function has value zero at zero. Its derivative there is its upward closure. Replacing negative literals by one computes that closure. A used negative literal then allows removal of a binary gate by constant propagation, at the gate prices of [6]. Our proof handles free inversions inside a shared circuit directly.
+
+For the connection to [7], consider walks starting at $x$ that change each bit at most once. The masks encountered form increasing chains. Every comparable pair of masks occurs on such a walk. Thus the output changes at most once on every walk exactly when $N_x f$ is monotone. This explains why the same two starting orientations occur. Walk monotonicity alone says nothing about the minimum cost of a shared circuit.
+
+\textbf{Authorship and review.} Proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs, repeated the finite checks with separate programs and rebuilt the Lean file. No human expert or journal has reviewed this work.
+
+{\sffamily\bfseries\color{ink}References\par}\small
+[1] C. Ikenmeyer, B. Komarath, C. Lenzen, V. Lysikov, A. Mokhov and K. Sreenivasaiah. On the Complexity of Hazard-free Circuits. J. ACM 66(4), 2019. doi 10.1145/3320123.
+
+[2] L. London Arazi and A. Shpilka. On the Complexity of Hazard-Free Formulas. ICALP 2025, article 115. doi 10.4230/LIPIcs.ICALP.2025.115.
+
+[3] L. London Arazi and A. Shpilka. Full version of [2]. arXiv 2411.09026v3, sections 2 and 7. Journal version in ACM Trans. Comput. Theory 18(2), 2026, article 17. doi 10.1145/3811821.
+
+[4] F. Harary. On the notion of balance of a signed graph. Michigan Math. J. 2, 1953, 143-146.
+
+[5] M. R. Garey, D. S. Johnson and L. Stockmeyer. Some simplified NP-complete graph problems. Theor. Comput. Sci. 1, 1976, 237-267. doi 10.1016/0304-3975(76)90059-1.
+
+[6] S. Jukna. Notes on Hazard-Free Circuits. SIAM J. Discrete Math. 35(2), 2021, 770-787. doi 10.1137/20M1355240.
+
+[7] P. C. McGeer. On the Interaction of Functional and Timing Behaviour of Combinational Logic Circuits. UC Berkeley, UCB/ERL M89/137, 1989, section 5.3, Theorems 5.3.5, 5.3.8 and 5.3.9.
+
+[8] E. Sontag, A. Veliz-Cuba, R. Laubenbacher and A. S. Jarrah. The Effect of Negative Feedback Loops on the Dynamics of Boolean Networks. Biophysical Journal 95, 2008, 518-526. doi 10.1529/biophysj.107.125021.
+
+[9] E. B. Eichelberger. Hazard Detection in Combinational and Sequential Switching Circuits. IBM J. Res. Dev. 9(2), 1965, 90-99, Theorem 2.
+\end{document}
