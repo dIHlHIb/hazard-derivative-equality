@@ -25,7 +25,7 @@ For a nonconstant Boolean function, a mask frees some bits of a base assignment.
 | Positive | The function is monotone | All zero or all one |
 | Zero | The function is unate | The minimizing orientation or its opposite |
 
-Unused coordinates can be set arbitrarily. With free inversion one base must work for every output of a bank. After ruling out any output that fails unateness and finding the signs of the essential variables, this is a linear-time parity test. For banks consisting of one `z_i AND NOT z_j` per oriented edge of a simple graph, with free sources and NOT and unit binary gates, the best joint derivative bound equals the maximum cut size. Lean checks this cost identity. The resulting NP-completeness statement is on paper only and relies on the known hardness of Simple Max Cut.
+Unused coordinates can be set arbitrarily. For either qualifying case Lean proves that a function on n inputs with e essential coordinates has exactly 2^(n−e+1) distinct tight bases. It constructs hazard-free realizations and proves the criteria for attained least costs, including the shared free-inversion case. With free inversion one base must work for every output of a bank. After ruling out any output that fails unateness and finding the signs of the essential variables, this is a linear-time parity test. For banks consisting of one `z_i AND NOT z_j` per oriented edge of a simple graph, with free sources and NOT and unit binary gates, the best joint derivative bound equals the maximum cut size. Lean checks this cost identity. The resulting NP-completeness statement is on paper only and relies on the known hardness of Simple Max Cut.
 
 ## Use and limits
 
@@ -37,10 +37,10 @@ This can tell a designer when a monotone lower bound can certify the abstract op
 
 Run `python3 -B check.py` with Python 3.10 or later and assertions enabled. The standard-library script prints the counts in [expected.txt](expected.txt). Single-output tests cover every nonconstant function and base on one through three bits. The two-input shared test covers all nonempty sets of nonconstant outputs. The graph check uses index orientations on two through five vertices.
 
-With Lean 4.19.0 on the path, `sh reproduce.sh` also compares the counts with the reference file, builds [Equality.lean](Equality.lean) and fails if any listed theorem depends on an unfinished proof. See [STATUS.md](STATUS.md) for the mathematical scope of that file. No Lean dependency is required to reproduce the numbers.
+With Lean 4.19.0 on the path, `sh reproduce.sh` also compares the counts with the reference file, builds all five modules, prints the axiom dependencies of the main results and fails on any unfinished proof. Run `sh check-lean.sh` for Lean alone. See [STATUS.md](STATUS.md) and the [build guide](lean/README.md) for the current scope. No Lean dependency is required to reproduce the numbers.
 
 ## Authorship and review
 
-Proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs, repeated the finite checks with separate programs and rebuilt the Lean file. No human expert or journal has reviewed this work.
+Proofs, programs and text were produced with heavy use of AI systems. For the original version, independent AI reviews re-derived the proofs, repeated the finite checks with separate programs and rebuilt Equality.lean. The additional proofs and documentation are AI-assisted. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
 
 [LICENSE](LICENSE) covers the code under MIT and the text and tables under CC BY 4.0. Citation metadata is in [CITATION.cff](CITATION.cff).

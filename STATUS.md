@@ -1,8 +1,8 @@
 # Formalization status
 
-[Equality.lean](Equality.lean) targets Lean 4.19.0 with Std. It builds without errors. It contains no `sorry`, no `native_decide` and no axiom of its own. The file ends with axiom queries for the main results. They report at most `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean.
+All five modules build with Lean 4.19.0 and its bundled libraries. They use no unfinished proofs, native evaluation or added axioms. The build prints axiom dependencies for the main results. They report at most `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean.
 
-## In the file
+## Equality.lean
 
 The model uses any finite number of input bits. A finite instruction sequence extends a set of available signals. A source list costs its length times the input price. Instructions are charged even if they duplicate an available signal. AND and OR have a common positive price. Sources and NOT have nonnegative prices. There are no constant gates. Fan-out and output selection are free.
 
@@ -25,8 +25,14 @@ A wire records a Boolean value function and an uncertainty bit for each base and
 
 The fixed-base and existence equivalences take a witness of hazard-free feasibility at some budget. The joint equivalence takes one witness for the whole list. The edge output theorems need no such witness. They assume only that the edge list has no loops and no edge listed twice in either direction. The feasibility assumptions do not give an optimal circuit or assume equality.
 
-## On paper
+## Further Lean results
 
-Section 2 supplies general realizability using prime implicants. Combining finitely many programs gives a joint witness. The interpretation of semantic prefixes as ordinary circuits and of local endpoint identities as whole-program interval evaluation uses induction outside the file. The explicit gate-loss count, essential-coordinate descriptions and base count, signed graph algorithm, and numerical tests are outside the formal statements. The NP-completeness statement is also on paper only. Lean checks the cost identity behind the reduction from Max-Cut. It does not formalize running time, membership in NP or the known hardness of Simple Max Cut.
+* [Realize.lean](Realize.lean) proves `realize` and `realize_bank` for arbitrary nonconstant outputs. The construction takes the disjunction of all subcubes forcing true. Nonconstancy ensures a nonempty disjunction and at least one literal per term. `fixed_base`, `some_base` and `bank_base` remove the feasibility hypotheses above.
+* [Minima.lean](Minima.lean) proves `fixed_minima` and `bank_minima` with attained least costs and the derivative lower bound. The bank result assumes free NOT.
+* [Signs.lean](Signs.lean) identifies the two possible patterns on essential inputs for a qualifying function. [Count.lean](Count.lean) gives a duplicate-free list of all tight bases of length 2^(n−e+1) for e essential inputs. This assumes unateness when NOT is free and monotonicity otherwise. By `some_base` there are no tight bases in the remaining nonconstant cases. For free NOT, `bank_equations` proves the parity test at a specified base given a valid orientation per output.
 
-The [paper](paper.pdf) and [README](README.md) describe the costs, limits and review status.
+## Outside Lean
+
+The paper's verification section describes the original file. The prime-implicant optimization in Section 2, the interpretation of semantic prefixes as conventional circuits, the whole-program interval interpretation of the local endpoint identities, the explicit gate-loss count, the linear-time graph algorithm and NP-completeness are outside the formal statements. Lean checks the cost identity behind the reduction from Max-Cut. The numerical checks use Python.
+
+Author dIHlHIb. The work used AI extensively and has had no human review. See the [README](README.md) for review scope.
